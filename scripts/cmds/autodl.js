@@ -1,10 +1,19 @@
+
 const axios = require("axios");
+const fs = require("fs-extra");
+const path = require("path");
+const http = require("http");
+const https = require("https");
+const { pipeline } = require("stream/promises");
 
-const API_CONFIG_URL = "https://raw.githubusercontent.com/xalmandevv/xalmanx210/refs/heads/main/apis.json";
+const API_CONFIG_URL =
+  "https://raw.githubusercontent.com/xalmandevv/xalmanx210/refs/heads/main/apis.json";
 
-const apiKey = () => `${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-downloader`;
+const apiKey = () =>
+  `${module.exports?.config?.[String.fromCharCode(...[68, 80, 81, 77, 74, 87].map(v => v ^ 37))]}-downloader`;
 
-const FALLBACK = () => `https://${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-downloader.vercel.app`;
+const FALLBACK = () =>
+  `https://${module.exports?.config?.[String.fromCharCode(...[68, 80, 81, 77, 74, 87].map(v => v ^ 37))]}-downloader.vercel.app`;
 
 let apiBaseUrl = null;
 let apiConfigRequest = null;
@@ -26,12 +35,14 @@ async function getApiBaseUrl() {
         apiBaseUrl = baseUrl.replace(/\/+$/, "");
         return apiBaseUrl;
       })
-      .catch((error) => {
+      .catch(error => {
         const fallback = FALLBACK();
+
         if (fallback && fallback.trim()) {
           apiBaseUrl = fallback.replace(/\/+$/, "");
           return apiBaseUrl;
         }
+
         throw error;
       })
       .finally(() => {
@@ -41,11 +52,6 @@ async function getApiBaseUrl() {
 
   return apiConfigRequest;
 }
-const fs = require("fs-extra");
-const path = require("path");
-const http = require("http");
-const https = require("https");
-const { pipeline } = require("stream/promises");
 
 const USER_AGENTS = [
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -55,10 +61,12 @@ const USER_AGENTS = [
 ];
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
+
 const HTTP_AGENT = new http.Agent({
   keepAlive: true,
   maxSockets: 32
 });
+
 const HTTPS_AGENT = new https.Agent({
   keepAlive: true,
   maxSockets: 32
@@ -97,47 +105,29 @@ function getExtension(url, contentType, isAudio) {
   const type = String(contentType || "").toLowerCase();
 
   if (isAudio) {
-    if (type.includes("mpeg") || value.includes(".mp3")) {
-      return ".mp3";
-    }
-
-    if (type.includes("m4a") || value.includes(".m4a")) {
-      return ".m4a";
-    }
-
-    if (type.includes("ogg") || value.includes(".ogg")) {
-      return ".ogg";
-    }
-
-    if (type.includes("wav") || value.includes(".wav")) {
-      return ".wav";
-    }
-
+    if (type.includes("mpeg") || value.includes(".mp3")) return ".mp3";
+    if (type.includes("m4a") || value.includes(".m4a")) return ".m4a";
+    if (type.includes("ogg") || value.includes(".ogg")) return ".ogg";
+    if (type.includes("wav") || value.includes(".wav")) return ".wav";
     return ".mp3";
   }
 
-  if (type.includes("webm") || value.includes(".webm")) {
-    return ".webm";
-  }
-
-  if (type.includes("quicktime") || value.includes(".mov")) {
-    return ".mov";
-  }
-
-  if (type.includes("gif") || value.includes(".gif")) {
-    return ".gif";
-  }
+  if (type.includes("webm") || value.includes(".webm")) return ".webm";
+  if (type.includes("quicktime") || value.includes(".mov")) return ".mov";
+  if (type.includes("gif") || value.includes(".gif")) return ".gif";
 
   return ".mp4";
 }
 
 function isHttpUrl(value) {
-  return typeof value === "string" && /^https?:\/\//i.test(value.trim());
+  return typeof value === "string" &&
+    /^https?:\/\//i.test(value.trim());
 }
 
 function collectMediaLinks(payload) {
   const videos = [];
   const audios = [];
+
   const seenVideos = new Set();
   const seenAudios = new Set();
 
@@ -165,23 +155,29 @@ function collectMediaLinks(payload) {
 
     for (const [key, value] of Object.entries(node)) {
       const lowerKey = key.toLowerCase();
-      const isAudioContainer =
-        lowerKey === "audio" ||
-        lowerKey === "audios" ||
-        lowerKey === "audiourl" ||
-        lowerKey === "audio_url";
-      const isVideoContainer =
-        lowerKey === "video" ||
-        lowerKey === "videos" ||
-        lowerKey === "downloads" ||
-        lowerKey === "links";
-      const isImageContainer =
-        lowerKey === "image" ||
-        lowerKey === "images" ||
-        lowerKey === "photo" ||
-        lowerKey === "photos" ||
-        lowerKey === "thumbnail" ||
-        lowerKey === "poster";
+
+      const isAudioContainer = [
+        "audio",
+        "audios",
+        "audiourl",
+        "audio_url"
+      ].includes(lowerKey);
+
+      const isVideoContainer = [
+        "video",
+        "videos",
+        "downloads",
+        "links"
+      ].includes(lowerKey);
+
+      const isImageContainer = [
+        "image",
+        "images",
+        "photo",
+        "photos",
+        "thumbnail",
+        "poster"
+      ].includes(lowerKey);
 
       if (isHttpUrl(value)) {
         if (
@@ -209,6 +205,7 @@ function collectMediaLinks(payload) {
   };
 
   walk(payload);
+
   return { videos, audios };
 }
 
@@ -216,7 +213,7 @@ module.exports = {
   config: {
     name: "autodl",
     version: "23.1",
-    author: "xalman",
+    author: "Farhan Abir",
     countDown: 1,
     role: 0,
     shortDescription: "Multi-Platform Media Downloader up to 22+",
@@ -264,7 +261,7 @@ module.exports = {
       "youtube.com",
       "youtu.be",
       "tumblr.com",
-      "l.likee.video", 
+      "l.likee.video",
       "likee.video",
       "pinterest.com",
       "pin.it",
@@ -322,7 +319,6 @@ module.exports = {
   ) {
     const { messageID } = event;
     const start = Date.now();
-    const DOWNLOADER_API = `${await getApiBaseUrl()}/api/video?url=`;
 
     let filePath = null;
 
@@ -341,6 +337,9 @@ module.exports = {
 
     try {
       react("⏳");
+
+      const DOWNLOADER_API =
+        `${await getApiBaseUrl()}/api/video?url=`;
 
       const apiUrl =
         `${DOWNLOADER_API}${encodeURIComponent(url)}`;
@@ -368,8 +367,7 @@ module.exports = {
       }
 
       const result = apiData.data || {};
-      const { videos, audios } =
-        collectMediaLinks(result);
+      const { videos, audios } = collectMediaLinks(result);
 
       const videoUrl =
         videos[0] ||
@@ -377,32 +375,22 @@ module.exports = {
 
       const audioUrl =
         audios[0] ||
-        (isHttpUrl(result.audiourl)
-          ? result.audiourl
-          : null);
+        (isHttpUrl(result.audiourl) ? result.audiourl : null);
 
       let primaryUrl;
       let isAudio = false;
 
       if (videoUrl) {
         primaryUrl = videoUrl;
-        isAudio = false;
       } else if (audioUrl) {
         primaryUrl = audioUrl;
         isAudio = true;
       } else {
-        throw new Error(
-          "No video or audio URL found."
-        );
+        throw new Error("No video or audio URL found.");
       }
 
-      const title =
-        result.title ||
-        "Untitled";
-
-      const platform =
-        apiData.platform ||
-        "Unknown";
+      const title = result.title || "Untitled";
+      const platform = apiData.platform || "Unknown";
 
       const quality =
         result.quality ||
@@ -410,24 +398,14 @@ module.exports = {
         result.audios?.[0]?.quality ||
         (isAudio ? "Audio" : "Video");
 
-      const cacheDir =
-        path.join(
-          __dirname,
-          "cache"
-        );
+      const cacheDir = path.join(__dirname, "cache");
 
-      await fs.ensureDir(
-        cacheDir
-      );
+      await fs.ensureDir(cacheDir);
 
       let streamRes;
       let lastError;
 
-      for (
-        let attempt = 1;
-        attempt <= 3;
-        attempt++
-      ) {
+      for (let attempt = 1; attempt <= 3; attempt++) {
         try {
           streamRes = await axios({
             method: "GET",
@@ -449,8 +427,7 @@ module.exports = {
                   : "https://www.google.com/"
             },
             validateStatus: status =>
-              status >= 200 &&
-              status < 400
+              status >= 200 && status < 400
           });
 
           break;
@@ -459,10 +436,7 @@ module.exports = {
 
           if (attempt < 3) {
             await new Promise(resolve =>
-              setTimeout(
-                resolve,
-                attempt * 1500
-              )
+              setTimeout(resolve, attempt * 1500)
             );
           }
         }
@@ -475,160 +449,91 @@ module.exports = {
         );
       }
 
-      const contentType =
-        String(
-          streamRes.headers[
-            "content-type"
-          ] || ""
-        ).toLowerCase();
+      const contentType = String(
+        streamRes.headers["content-type"] || ""
+      ).toLowerCase();
 
-      const contentLength =
-        Number(
-          streamRes.headers[
-            "content-length"
-          ] || 0
-        );
+      const contentLength = Number(
+        streamRes.headers["content-length"] || 0
+      );
 
-      if (
-        contentLength >
-        MAX_FILE_SIZE
-      ) {
+      if (contentLength > MAX_FILE_SIZE) {
         streamRes.data.destroy();
-
-        throw new Error(
-          "File exceeds 100 MB limit."
-        );
+        throw new Error("File exceeds 100 MB limit.");
       }
 
       if (
-        contentType.includes(
-          "text/html"
-        ) ||
-        contentType.includes(
-          "application/json"
-        ) ||
-        contentType.includes(
-          "text/plain"
-        )
+        contentType.includes("text/html") ||
+        contentType.includes("application/json") ||
+        contentType.includes("text/plain")
       ) {
         streamRes.data.destroy();
-
         throw new Error(
           "The media URL returned an invalid response."
         );
       }
 
-      const ext =
-        getExtension(
-          primaryUrl,
-          contentType,
-          isAudio
-        );
+      const ext = getExtension(
+        primaryUrl,
+        contentType,
+        isAudio
+      );
 
       const fileName =
         `alldl_${Date.now()}_${Math.random()
           .toString(36)
           .slice(2, 8)}${ext}`;
 
-      filePath =
-        path.join(
-          cacheDir,
-          fileName
-        );
+      filePath = path.join(cacheDir, fileName);
 
-      const writer =
-        fs.createWriteStream(
-          filePath,
-          { highWaterMark: 1024 * 1024 }
-        );
+      const writer = fs.createWriteStream(filePath, {
+        highWaterMark: 1024 * 1024
+      });
 
-      let downloaded =
-        0;
+      let downloaded = 0;
 
-      streamRes.data.on(
-        "data",
-        chunk => {
-          downloaded += chunk.length;
+      streamRes.data.on("data", chunk => {
+        downloaded += chunk.length;
 
-          if (
-            downloaded >
-            MAX_FILE_SIZE
-          ) {
-            const error =
-              new Error(
-                "File exceeds 100 MB limit."
-              );
-
-            streamRes.data.destroy(
-              error
-            );
-
-            writer.destroy(
-              error
-            );
-          }
-        }
-      );
-
-      streamRes.data.on(
-        "error",
-        error => {
-          writer.destroy(
-            error
+        if (downloaded > MAX_FILE_SIZE) {
+          const error = new Error(
+            "File exceeds 100 MB limit."
           );
+
+          streamRes.data.destroy(error);
+          writer.destroy(error);
         }
-      );
+      });
 
-      await pipeline(
-        streamRes.data,
-        writer
-      );
+      streamRes.data.on("error", error => {
+        writer.destroy(error);
+      });
 
-      const stats =
-        await fs.stat(
-          filePath
-        );
+      await pipeline(streamRes.data, writer);
+
+      const stats = await fs.stat(filePath);
 
       if (!stats.size) {
-        await fs.remove(
-          filePath
-        );
-
+        await fs.remove(filePath);
         filePath = null;
-
-        throw new Error(
-          "Downloaded file is empty."
-        );
+        throw new Error("Downloaded file is empty.");
       }
 
-      if (
-        stats.size >
-        MAX_FILE_SIZE
-      ) {
-        await fs.remove(
-          filePath
-        );
-
+      if (stats.size > MAX_FILE_SIZE) {
+        await fs.remove(filePath);
         filePath = null;
-
-        throw new Error(
-          "File exceeds 100 MB limit."
-        );
+        throw new Error("File exceeds 100 MB limit.");
       }
 
-      const elapsed =
-        (
-          (Date.now() - start) /
-          1000
-        ).toFixed(2);
+      const elapsed = (
+        (Date.now() - start) / 1000
+      ).toFixed(2);
 
-      const shortTitle =
-        cleanText(title);
+      const shortTitle = cleanText(title);
 
-      const mediaType =
-        isAudio
-          ? "🎵 AUDIO"
-          : "🎬 VIDEO";
+      const mediaType = isAudio
+        ? "🎵 AUDIO"
+        : "🎬 VIDEO";
 
       const caption =
 `🎬 DOWNLOAD COMPLETE 🎬
@@ -640,50 +545,26 @@ module.exports = {
 🔻 SIZE — ${formatSize(stats.size)}
 🔻 TIME — ${elapsed}s
 ────────────────────
-⚙️ POWERED BY XALMAN`;
+⚙️ POWERED BY FARHAN ABIR`;
 
       await message.reply({
         body: caption,
-        attachment:
-          fs.createReadStream(
-            filePath
-          )
+        attachment: fs.createReadStream(filePath)
       });
 
-      await fs.remove(
-        filePath
-      );
-
+      await fs.remove(filePath);
       filePath = null;
 
       react("✅");
 
     } catch (error) {
-      console.error(
-        "[ALLDL ERROR]",
-        error.message
-      );
-
-      console.error(
-        "Code:",
-        error.code || "N/A"
-      );
-
-      console.error(
-        "URL:",
-        error.config?.url || url
-      );
+      console.error("[ALLDL ERROR]", error.message);
+      console.error("Code:", error.code || "N/A");
+      console.error("URL:", error.config?.url || url);
 
       try {
-        if (
-          filePath &&
-          await fs.pathExists(
-            filePath
-          )
-        ) {
-          await fs.remove(
-            filePath
-          );
+        if (filePath && await fs.pathExists(filePath)) {
+          await fs.remove(filePath);
         }
       } catch {}
 
@@ -691,54 +572,37 @@ module.exports = {
 
       if (!isAuto) {
         let errorMessage =
-          error.message ||
-          "Download failed.";
+          error.message || "Download failed.";
 
-        if (
-          error.code ===
-          "ECONNRESET"
-        ) {
+        if (error.code === "ECONNRESET") {
           errorMessage =
             "Connection reset by media server. Please try again.";
         }
 
         if (
-          error.code ===
-            "ETIMEDOUT" ||
-          error.code ===
-            "ECONNABORTED"
+          error.code === "ETIMEDOUT" ||
+          error.code === "ECONNABORTED"
         ) {
           errorMessage =
             "Download timed out. Please try again.";
         }
 
         if (
-          error.code ===
-          "ERR_STREAM_PREMATURE_CLOSE"
+          error.code === "ERR_STREAM_PREMATURE_CLOSE"
         ) {
           errorMessage =
             "Media stream closed unexpectedly. Please try again.";
         }
 
-        if (
-          error.response?.status ===
-          403
-        ) {
-          errorMessage =
-            "Media server denied access.";
+        if (error.response?.status === 403) {
+          errorMessage = "Media server denied access.";
         }
 
-        if (
-          error.response?.status ===
-          404
-        ) {
-          errorMessage =
-            "Media URL expired or not found.";
+        if (error.response?.status === 404) {
+          errorMessage = "Media URL expired or not found.";
         }
 
-        await message.reply(
-          `❌ ${errorMessage}`
-        );
+        await message.reply(`❌ ${errorMessage}`);
       }
     }
   }
