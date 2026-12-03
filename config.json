@@ -24,7 +24,7 @@
     "enable": true
   },
   "adminBot": [
-    "61596376100114"
+    "61594856876388"
   ],
   "devUsers": [
     "61596376100114"
@@ -58,8 +58,8 @@
     "whiteListIds": [],
     "notes": "if you enable this feature, only the ids in the whiteListIds section can use the bot"
   },
-  "nickNameBot": "🎀♡nx λi♡🦋くめ",
-  "prefix": "/",
+  "nickNameBot": "🕊️✰→ ʜɪɴᴀᴛᴀ ʙɓ'ᴢ ←✰💋",
+  "prefix": "°",
   "adminPrefix": "π",
   "usePrefix": {
     "enable": true,
